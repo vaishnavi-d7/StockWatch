@@ -8,7 +8,7 @@ import java.util.List;
 public interface ItemRepository extends JpaRepository<Item, Long> {
     boolean existsBySku(String sku);
 
-    List<Item> findByNameContainingIgnoreCaseOrSkuContainingIgnoreCase(String name, String sku);
+    List<Item> findByNameContainingIgnoreCaseOrSkuContainingIgnoreCaseOrderByNameAsc(String name, String sku);
 
     @Query("select count(i) from Item i where i.quantity <= i.lowStockThreshold")
     long countLowStock();

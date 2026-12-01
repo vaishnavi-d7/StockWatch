@@ -3,6 +3,7 @@ package com.stockwatch.stockwatch.model;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import java.math.BigDecimal;
 import java.time.Instant;
 
 @Entity
@@ -26,6 +27,16 @@ public class Item {
 
     private String unit;
 
+    private String category;
+
+    private String supplier;
+
+    @Column(name = "unit_price", precision = 12, scale = 2)
+    private BigDecimal unitPrice;
+
+    @Column(length = 3)
+    private String currency;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
@@ -33,4 +44,6 @@ public class Item {
     void touch() { updatedAt = Instant.now(); }
 
     public boolean isLowStock() { return quantity <= lowStockThreshold; }
+
+    public boolean isOutOfStock() { return quantity == 0; }
 }

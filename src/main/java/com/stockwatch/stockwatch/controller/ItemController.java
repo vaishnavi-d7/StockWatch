@@ -3,7 +3,10 @@ package com.stockwatch.stockwatch.controller;
 import com.stockwatch.stockwatch.dto.*;
 import com.stockwatch.stockwatch.service.ItemService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -16,8 +19,23 @@ public class ItemController {
 
     @GetMapping("/items")
     public List<ItemResponse> list(@RequestParam(required = false) String search,
-                                   @RequestParam(defaultValue = "false") boolean lowStock) {
-        return service.list(search, lowStock);
+                                   @RequestParam(defaultValue = "false") boolean lowStock,
+                                   @RequestParam(required = false) String category) {
+        return service.list(search, lowStock, category);
+    }
+
+    @GetMapping(value = "/items/export", produces = "text/csv")
+    public ResponseEntity<String> exportCsv() {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"stockwatch-inventory.csv\"")
+                .contentType(MediaType.parseMediaType("text/csv; charset=utf-8"))
+                .body(service.exportCsv());
+    }
+
+    @PostMapping("/items/seed")
+    @ResponseStatus(HttpStatus.CREATED)
+    public SeedResponse seedDemoData() {
+        return service.seedDemoData();
     }
 
     @GetMapping("/items/{id}")
